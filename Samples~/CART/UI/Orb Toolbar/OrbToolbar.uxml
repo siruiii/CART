@@ -1,0 +1,17 @@
+<engine:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:engine="UnityEngine.UIElements" xmlns:editor="UnityEditor.UIElements" editor-extension-mode="False">
+    <!-- The agent orb's controls, shown on the pearl pill the orb opens into when hovered: mute, pause and captions as
+         separate icon buttons with no board behind them, so the pill itself is their surface. OrbToolbarController
+         binds the buttons and swaps each icon with its state. -->
+    <Style src="OrbToolbar.uss"/>
+    <engine:VisualElement name="OrbToolbarRoot" class="orb-toolbar">
+        <engine:Button name="MuteButton" class="xrc-button--icon orb-toolbar__button" tooltip="Mute">
+            <engine:VisualElement name="MuteIcon" class="xrc-icon orb-toolbar__icon orb-toolbar__mute-icon" picking-mode="Ignore"/>
+        </engine:Button>
+        <engine:Button name="PauseButton" class="xrc-button--icon orb-toolbar__button" tooltip="Pause">
+            <engine:VisualElement name="PauseIcon" class="xrc-icon orb-toolbar__icon orb-toolbar__pause-icon" picking-mode="Ignore"/>
+        </engine:Button>
+        <engine:Button name="CaptionsButton" class="xrc-button--icon orb-toolbar__button" tooltip="Hide captions">
+            <engine:VisualElement name="CaptionsIcon" class="xrc-icon orb-toolbar__icon orb-toolbar__captions-icon" picking-mode="Ignore"/>
+        </engine:Button>
+    </engine:VisualElement>
+</engine:UXML>

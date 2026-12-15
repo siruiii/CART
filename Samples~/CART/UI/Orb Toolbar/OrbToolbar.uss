@@ -1,0 +1,52 @@
+/* Layout only. Looks come from the XRC default stylesheet via the panel settings theme: each button is the kit's
+   standard icon button (xrc-button--icon, a clear circle that lights on hover). There is no board behind them; the
+   orb's pearl pill is their surface. This sheet lays the buttons out in a row, sizes their icons with the icon size
+   token, hides the row while the orb is closed, and names each button's icon, which OrbToolbarController swaps with
+   the button's state. */
+
+.orb-toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.orb-toolbar--hidden {
+    display: none;
+}
+
+/* Separate buttons, apart from each other. Two classes, to weigh as much as the theme's .unity-button rules. */
+.orb-toolbar > .orb-toolbar__button {
+    margin: 0 var(--xrc-spacing-3);
+}
+
+/* Material's 24 dp icon rather than the small button icon, so the symbols read on the pill. Two classes, to weigh
+   as much as the theme's .unity-button .xrc-icon. */
+.orb-toolbar__button .orb-toolbar__icon {
+    width: var(--xrc-icon-size);
+    height: var(--xrc-icon-size);
+}
+
+/* Icons are named for the action and state, not the symbol (xrc-icons). */
+.orb-toolbar__mute-icon {
+    background-image: url("Icons/mic.svg");
+}
+
+.orb-toolbar__mute-icon--muted {
+    background-image: url("Icons/mic_off.svg");
+}
+
+.orb-toolbar__pause-icon {
+    background-image: url("Icons/pause.svg");
+}
+
+.orb-toolbar__pause-icon--paused {
+    background-image: url("Icons/play_arrow.svg");
+}
+
+.orb-toolbar__captions-icon {
+    background-image: url("Icons/closed_caption.svg");
+}
+
+.orb-toolbar__captions-icon--off {
+    background-image: url("Icons/closed_caption_disabled.svg");
+}

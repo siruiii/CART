@@ -1,0 +1,51 @@
+/* Layout only. Looks come from the XRC default stylesheet via the panel settings theme: the caption is text
+   (xrc-text--body) on a card (xrc-card), as XRC's Gesture Label is. */
+
+/* One line that never wraps. The card grows with the text up to the wide panel width, then keeps that width while
+   the text runs on: the line slides left inside the viewport, so the newest words stay in view. */
+.orb-caption {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    max-width: var(--xrc-panel-width-wide);
+}
+
+/* A summary card or a topic label shows its whole line: it is short and does not run on. */
+.orb-caption--full {
+    max-width: none;
+}
+
+.orb-caption__viewport {
+    flex-direction: row;
+    justify-content: flex-end;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.orb-caption--hidden {
+    display: none;
+}
+
+/* The topic's colour dot, shown only on a summary card. Its colour and round shape are set by the controller (an
+   accepted exception: the colour is the topic's, data rather than a theme value). */
+.orb-caption__dot {
+    display: none;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    margin-right: var(--xrc-spacing-2);
+}
+
+.orb-caption--dot .orb-caption__dot {
+    display: flex;
+}
+
+/* UI Toolkit measures a label no wider than the room it is given, so a long line overflows the label itself. Aligned
+   right, the overflow goes off the left edge, where the viewport clips it, and the line's end (the newest words)
+   stays in view. A line that fits is as wide as its text, so the alignment changes nothing for it. */
+.orb-caption__text {
+    flex-shrink: 0;
+    white-space: nowrap;
+    -unity-text-align: middle-right;
+}

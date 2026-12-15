@@ -1,0 +1,15 @@
+<engine:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:engine="UnityEngine.UIElements" xmlns:editor="UnityEditor.UIElements" editor-extension-mode="False">
+    <!-- One caption beside the agent orb: what you said (above it) or what the model is saying (below it), as text on a
+         card, as XRC's Gesture Label and input hints show text in the world. OrbCaptionsController sets the text and
+         hides it when there is nothing to show or captions are off. -->
+    <Style src="OrbCaption.uss"/>
+    <engine:VisualElement name="CaptionRoot" class="xrc-card orb-caption orb-caption--hidden" picking-mode="Ignore">
+        <!-- A topic's colour before the text, shown only on a topic's summary card (the dot modifier class). Its
+             colour is the topic's, set by OrbCaptionsController. -->
+        <engine:VisualElement name="Dot" class="orb-caption__dot" picking-mode="Ignore"/>
+        <!-- Clips the line once the card has reached its widest, keeping the newest words in view. -->
+        <engine:VisualElement name="Viewport" class="orb-caption__viewport" picking-mode="Ignore">
+            <engine:Label name="Text" class="xrc-text--body orb-caption__text" picking-mode="Ignore"/>
+        </engine:VisualElement>
+    </engine:VisualElement>
+</engine:UXML>

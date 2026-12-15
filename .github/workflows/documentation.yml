@@ -1,0 +1,24 @@
+name: Documentation
+
+# Builds and deploys the package documentation on every push to main, through the shared workflow in
+# xrc-package-workflows. The overview, samples page and components page are generated during the build and never
+# committed here; the Inspector images under Documentation~/images/components/ are committed with the package.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  documentation:
+    uses: xrcollaboratory/xrc-package-workflows/.github/workflows/package-docs.yml@package-docs-v1

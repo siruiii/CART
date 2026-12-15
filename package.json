@@ -1,0 +1,42 @@
+{
+	"name": "edu.cornell.xrc.projects.cart",
+	"version": "0.1.0",
+	"displayName": "CART",
+	"description": "An XR agent orb that talks with the user, sorts the conversation into topics, and acts on the objects on the table.",
+	"unity": "6000.4",
+	"dependencies": {
+		"com.unity.inputsystem": "1.19.0",
+		"com.unity.nuget.newtonsoft-json": "3.2.1",
+		"com.unity.webrtc": "3.0.0",
+		"com.unity.xr.arfoundation": "6.5.1",
+		"com.unity.xr.core-utils": "2.6.0",
+		"com.unity.xr.interaction.toolkit": "3.6.0",
+		"com.unity.xr.meta-openxr": "2.5.1",
+		"edu.cornell.xrc.toolkit.core": "1.0.0"
+	},
+	"documentationUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/",
+	"changelogUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/changelog/CHANGELOG.html",
+	"licensesUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/license/LICENSE.html",
+	"keywords": [
+		"XRC Toolkit",
+		"XR Collaboratory",
+		"XRC"
+	],
+	"author": {
+		"name": "XR Collaboratory"
+	},
+	"repository": {
+		"url": "https://github.com/siruiii/edu.cornell.xrc.projects.cart.git",
+		"type": "git"
+	},
+	"xrcToolkit": {
+		"includeInOverview": false
+	},
+	"samples": [
+		{
+			"displayName": "CART",
+			"description": "The CART project.",
+			"path": "Samples~/CART"
+		}
+	]
+}

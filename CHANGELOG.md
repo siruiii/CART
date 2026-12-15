@@ -10,4 +10,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [0.1.0] - 2026-12-15
 
 ### Added
-- The CART project as one sample: the agent orb and its live voice session, topics, tools that act on the table's objects, subtitles and topic summaries, and the room's table and passthrough.
+- CART: the agent orb and its live voice session, topics, tools that act on the table's objects, subtitles and topic summaries, and the room's table and passthrough, in Runtime/; the sample scene in Samples~/cart_sw2449.

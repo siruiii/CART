@@ -1,7 +1,7 @@
 {
-	"name": "edu.cornell.xrc.projects.cart",
+	"name": "cart_sw2449",
 	"version": "0.1.0",
-	"displayName": "CART",
+	"displayName": "cart_sw2449",
 	"description": "An XR agent orb that talks with the user, sorts the conversation into topics, and acts on the objects on the table.",
 	"unity": "6000.4",
 	"dependencies": {
@@ -34,9 +34,9 @@
 	},
 	"samples": [
 		{
-			"displayName": "CART",
-			"description": "The CART project.",
-			"path": "Samples~/CART"
+			"displayName": "cart_sw2449",
+			"description": "The CART scene: the agent orb on a table in passthrough, with its subtitles, topics and tools.",
+			"path": "Samples~/cart_sw2449"
 		}
 	]
 }

@@ -1,15 +1,15 @@
 using NUnit.Framework;
 using XRC.Toolkit.Core.TestFramework.Editor;
 
-namespace XRC.Projects.CART.Editor.Tests
+namespace cart_sw2449.Editor.Tests
 {
     /// <summary>
-    /// Checks CART's XRC.Projects.CART assembly against the XRC Toolkit conventions.
+    /// Checks CART's cart_sw2449 assembly against the XRC Toolkit conventions.
     /// </summary>
     [TestFixture]
     public class CARTConventionTests : PackageConventionTests
     {
         /// <inheritdoc />
-        protected override string assemblyName => "XRC.Projects.CART";
+        protected override string assemblyName => "cart_sw2449";
     }
 }

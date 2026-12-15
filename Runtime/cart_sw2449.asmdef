@@ -1,0 +1,23 @@
+{
+    "name": "cart_sw2449",
+    "rootNamespace": "cart_sw2449",
+    "references": [
+        "Unity.InputSystem",
+        "Unity.WebRTC",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.ARSubsystems",
+        "Unity.XR.CoreUtils",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.MetaOpenXR",
+        "XRC.Toolkit.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

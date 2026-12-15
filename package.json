@@ -14,9 +14,9 @@
 		"com.unity.xr.meta-openxr": "2.5.1",
 		"edu.cornell.xrc.toolkit.core": "1.0.0"
 	},
-	"documentationUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/",
-	"changelogUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/changelog/CHANGELOG.html",
-	"licensesUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/license/LICENSE.html",
+	"documentationUrl": "https://siruiii.github.io/cart_sw2449/",
+	"changelogUrl": "https://siruiii.github.io/cart_sw2449/changelog/CHANGELOG.html",
+	"licensesUrl": "https://siruiii.github.io/cart_sw2449/license/LICENSE.html",
 	"keywords": [
 		"XRC Toolkit",
 		"XR Collaboratory",
@@ -26,7 +26,7 @@
 		"name": "XR Collaboratory"
 	},
 	"repository": {
-		"url": "https://github.com/siruiii/edu.cornell.xrc.projects.cart.git",
+		"url": "https://github.com/siruiii/cart_sw2449.git",
 		"type": "git"
 	},
 	"xrcToolkit": {

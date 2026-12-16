@@ -24,7 +24,7 @@
             "templates/xrc"
         ],
         "globalMetadata": {
-            "_appTitle": "cart_sw2449",
+            "_appTitle": "CART",
             "_appFooter": "XR Collaboratory",
             "_enableSearch": true,
             "_disableContribution": true,
@@ -93,7 +93,7 @@
             }
         ],
         "sitemap": {
-            "baseUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/",
+            "baseUrl": "https://siruiii.github.io/cart_sw2449/",
             "changefreq": "weekly",
             "fileOptions": {
                 "api/*": {

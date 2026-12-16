@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Text;
 using UnityEngine;
@@ -7,11 +8,58 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 namespace cart_sw2449.UI
 {
     /// <summary>
+    /// The agent orb's UI: the toolbar on the open pill, the captions of what the model says, and the topics' labels.
+    /// </summary>
+    /// <remarks>
+    /// Sits on the orb's GameObject, next to <see cref="Orb"/> and <see cref="OrbTopics"/>. The UI documents are on
+    /// children of the orb.
+    /// </remarks>
+    [RequireComponent(typeof(OrbTopics))]
+    public class OrbUI : AgentPartHost
+    {
+        [SerializeField]
+        [Tooltip("The live voice session, for the captions. Empty = found in the scene.")]
+        private GptLiveSession m_Session;
+
+        [SerializeField]
+        [Tooltip("The captions, the topics' labels and their summaries.")]
+        private OrbCaptionsController m_Captions = new OrbCaptionsController();
+
+        [SerializeField]
+        [Tooltip("The toolbar with the mute, pause and captions buttons.")]
+        private OrbToolbarController m_Toolbar = new OrbToolbarController();
+
+        /// <summary>The live voice session, for the captions.</summary>
+        public GptLiveSession session
+        {
+            get => m_Session;
+            set => m_Session = value;
+        }
+
+        /// <summary>The captions, the topics' labels and their summaries.</summary>
+        public OrbCaptionsController captions => m_Captions;
+
+        /// <summary>The toolbar with the mute, pause and captions buttons.</summary>
+        public OrbToolbarController toolbar => m_Toolbar;
+
+        /// <inheritdoc/>
+        protected override void Awake()
+        {
+            if (m_Session == null)
+                m_Session = FindAnyObjectByType<GptLiveSession>();
+            base.Awake();
+        }
+
+        /// <inheritdoc/>
+        protected override AgentPart[] ListParts() => new AgentPart[] { m_Captions, m_Toolbar };
+    }
+
+    /// <summary>
     /// Live captions beside the agent orb, on one line: what the model says, below it, on an <c>OrbCaption.uxml</c> document, or
     /// laid flat near the user's edge of the tabletop while the orb is placed on the table (<see cref="OrbPlacement"/>). What
     /// you say is not captioned. Shows the end of the current turn, and fades the caption away a few seconds after the
     /// model goes quiet. Follows the orb's captions setting (<see cref="OrbControlsLogic.captionsOn"/>). Sits on
-    /// a child of the orb and undoes the orb's scale, so the captions keep their size.
+    /// a child of the orb (<see cref="holder"/>) and undoes the orb's scale, so the captions keep their size.
     /// <para>
     /// Also labels the topics on the open pill: while a ray points at one of the colors on the pill, the topic's short
     /// title (<see cref="OrbTopicsLogic.Topic.title"/>) shows just above it, on a copy of the model caption's document.
@@ -20,7 +68,8 @@ namespace cart_sw2449.UI
     /// or below the orb, while the caption keeps showing.
     /// </para>
     /// </summary>
-    public sealed class OrbCaptionsController : MonoBehaviour
+    [Serializable]
+    public sealed class OrbCaptionsController : AgentPart
     {
         private const string k_RootName = "CaptionRoot";
         private const string k_TextName = "Text";
@@ -31,13 +80,13 @@ namespace cart_sw2449.UI
         private const float k_PillOpen = 0.85f;   // how open the pill must be before its colors are labelled
         private const float k_LabelHalfHeight = 0.014f;   // about half a one-line caption card, in metres
 
-        [SerializeField]
-        [Tooltip("The live voice session. Empty = found in the scene.")]
-        private GptLiveSession m_Session;
+        [NonSerialized] private GptLiveSession m_Session;
+
+        [NonSerialized] private OrbControlsLogic m_Controls;
 
         [SerializeField]
-        [Tooltip("The orb's controls, for the captions setting. Empty = found on a parent.")]
-        private OrbControlsLogic m_Controls;
+        [Tooltip("Object the captions sit on, a child of the orb. Kept at the orb's center, in metres.")]
+        private Transform m_Holder;
 
         [SerializeField]
         [Tooltip("Caption of what the model says, shown below the orb.")]
@@ -99,31 +148,17 @@ namespace cart_sw2449.UI
         private float m_ModelAt = float.NegativeInfinity;
         private bool m_ModelDirty;
 
-        private OrbTopicsLogic m_TopicsLogic;
-        private OrbTopicsFeedback m_TopicsFeedback;
-        private OrbControlsFeedback m_Shape;
-        private OrbControlsInput m_OrbInput;
-        private OrbPlacement m_Placement;
+        [NonSerialized] private OrbTopicsLogic m_TopicsLogic;
+        [NonSerialized] private OrbTopicsFeedback m_TopicsFeedback;
+        [NonSerialized] private OrbControlsFeedback m_Shape;
+        [NonSerialized] private OrbControlsInput m_OrbInput;
+        [NonSerialized] private OrbPlacement m_Placement;
         private UIDocument m_TopicLabel;
-        private TopicObjectLinks m_Links;
+        [NonSerialized] private TopicObjectLinks m_Links;
         private string m_LabelledText;
         private UIDocument m_SummaryCard;
         private string m_ShownSummary;   // the summary on its card now, or null
         private string m_ShownTopicId;   // whose summary it is
-
-        /// <summary>The live voice session.</summary>
-        public GptLiveSession session
-        {
-            get => m_Session;
-            set => m_Session = value;
-        }
-
-        /// <summary>The orb's controls, for the captions setting.</summary>
-        public OrbControlsLogic controls
-        {
-            get => m_Controls;
-            set => m_Controls = value;
-        }
 
         /// <summary>Depth of the model's caption below the orb's center, in metres.</summary>
         public float modelDepth
@@ -209,37 +244,54 @@ namespace cart_sw2449.UI
             set => m_TopicLabelGap = value;
         }
 
-        private void OnEnable()
+        /// <summary>Object the captions sit on, a child of the orb. Kept at the orb's center, in metres.</summary>
+        public Transform holder
         {
-            if (m_Session == null)
-                m_Session = FindAnyObjectByType<GptLiveSession>();
-            if (m_Controls == null)
-                m_Controls = GetComponentInParent<OrbControlsLogic>();
-            m_TopicsLogic = GetComponentInParent<OrbTopicsLogic>();
-            m_TopicsFeedback = GetComponentInParent<OrbTopicsFeedback>();
-            m_Links = GetComponentInParent<TopicObjectLinks>();
-            m_Shape = GetComponentInParent<OrbControlsFeedback>();
-            m_OrbInput = GetComponentInParent<OrbControlsInput>();
-            m_Placement = GetComponentInParent<OrbPlacement>();
-            if (m_Session == null)
-                return;
-            m_Session.OutputTranscriptDelta += OnModelText;
+            get => m_Holder;
+            set => m_Holder = value;
         }
 
-        private void OnDisable()
+        /// <summary>Caption of what the model says, shown below the orb.</summary>
+        public UIDocument modelCaption
+        {
+            get => m_ModelCaption;
+            set => m_ModelCaption = value;
+        }
+
+        protected internal override void OnEnable()
+        {
+            m_Session = ((OrbUI)host).session;
+            var orb = GetComponent<Orb>();
+            m_Controls = orb.controls;
+            m_Shape = orb.controlsFeedback;
+            m_OrbInput = orb.controlsInput;
+            m_Placement = orb.placement;
+            var topics = GetComponent<OrbTopics>();
+            m_TopicsLogic = topics.logic;
+            m_TopicsFeedback = topics.feedback;
+            m_Links = topics.links;
+            if (m_Session == null)
+                return;
+            m_Session.outputTranscriptDelta += OnModelText;
+        }
+
+        protected internal override void OnDisable()
         {
             if (m_Session == null)
                 return;
-            m_Session.OutputTranscriptDelta -= OnModelText;
+            m_Session.outputTranscriptDelta -= OnModelText;
         }
 
-        private void LateUpdate()
+        protected internal override void LateUpdate()
         {
+            if (m_Holder == null)
+                return;
+
             // In metres, whatever the orb's scale; the orb already faces the user.
-            float scale = transform.parent != null ? Mathf.Max(1e-4f, transform.parent.lossyScale.x) : 1f;
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
-            transform.localScale = Vector3.one / scale;
+            float scale = m_Holder.parent != null ? Mathf.Max(1e-4f, m_Holder.parent.lossyScale.x) : 1f;
+            m_Holder.localPosition = Vector3.zero;
+            m_Holder.localRotation = Quaternion.identity;
+            m_Holder.localScale = Vector3.one / scale;
             bool onTable = m_ModelCaption != null && PlaceOnTable(m_ModelCaption.transform);
             if (m_ModelCaption != null && !onTable)
             {
@@ -313,16 +365,16 @@ namespace cart_sw2449.UI
             if (!m_ProjectOnTable || m_Placement == null || m_Placement.state != OrbPlacement.State.OnTable)
                 return false;
             var table = m_Placement.roomTable;
-            if (table == null || !table.HasTable)
+            if (table == null || !table.hasTable)
                 return false;
 
-            var plane = table.Table.transform;
-            Vector3 normal = table.Table.normal;
+            var plane = table.table.transform;
+            Vector3 normal = table.table.normal;
             Vector3 away = AwayAlongTableEdge(table, plane, normal, out float halfDepth);
 
             // Centred along the user's edge, pulled in from it by the inset (never past the table's centre line).
             float fromCenter = Mathf.Max(0f, halfDepth - m_TableEdgeInset);
-            Vector3 spot = table.Table.center - away * fromCenter;
+            Vector3 spot = table.table.center - away * fromCenter;
 
             // The document faces along its forward (as under the orb, where forward points away from the user), so
             // forward goes down into the table and the text's up points away from the user.
@@ -339,7 +391,7 @@ namespace cart_sw2449.UI
             Vector3 away = Vector3.ProjectOnPlane(table.layoutForward, normal);
             Vector3 x = Vector3.ProjectOnPlane(plane.right, normal).normalized;
             Vector3 z = Vector3.ProjectOnPlane(plane.forward, normal).normalized;
-            Vector2 size = table.Table.size;
+            Vector2 size = table.table.size;
             float alongX = Vector3.Dot(away, x);
             float alongZ = Vector3.Dot(away, z);
             if (away.sqrMagnitude >= 1e-6f && Mathf.Abs(alongX) >= Mathf.Abs(alongZ))
@@ -367,7 +419,7 @@ namespace cart_sw2449.UI
                 SetTopicLabel(text);
             // Above the pill (not just the color), clear of its edge, in the pill's plane (the orb faces the user). The
             // label's document is centred on its position, so half its card's height is added too.
-            Vector3 up = transform.parent != null ? transform.parent.up : Vector3.up;
+            Vector3 up = m_Holder.parent != null ? m_Holder.parent.up : Vector3.up;
             float pillHalf = Mathf.Max(diameter * 0.5f, m_Shape != null ? m_Shape.openHeight * 0.5f : 0f);
             m_TopicLabel.transform.position = place + up * (pillHalf + m_TopicLabelGap + k_LabelHalfHeight);
             m_TopicLabel.transform.localRotation = Quaternion.identity;
@@ -397,7 +449,7 @@ namespace cart_sw2449.UI
                     if (!m_TopicsFeedback.TryGetTopicPlace(topic.id, out var at, out float size, out _))
                         continue;
                     // Measured across the pill's face, so the depth of the hit doesn't matter.
-                    Vector3 offset = Vector3.ProjectOnPlane(point - at, transform.parent != null ? transform.parent.forward : Vector3.forward);
+                    Vector3 offset = Vector3.ProjectOnPlane(point - at, m_Holder.parent != null ? m_Holder.parent.forward : Vector3.forward);
                     float distance = offset.magnitude;
                     if (distance <= size * 0.75f && distance < bestDistance)
                     {
@@ -424,7 +476,7 @@ namespace cart_sw2449.UI
         {
             if (m_ModelCaption == null)
                 return null;
-            var copy = Instantiate(m_ModelCaption.gameObject, transform, false);
+            var copy = Instantiate(m_ModelCaption.gameObject, m_Holder, false);
             copy.name = copyName;
             copy.transform.localScale = Vector3.one;   // the caption may be enlarged on the table
             var document = copy.GetComponent<UIDocument>();
@@ -527,5 +579,155 @@ namespace cart_sw2449.UI
         {
             return text.Length <= max ? text : text.Substring(text.Length - max);
         }
+    }
+
+    /// <summary>
+    /// The agent orb's toolbar: binds <c>OrbToolbar.uxml</c>'s mute, pause and captions buttons to
+    /// <see cref="OrbControlsLogic"/>, swaps each button's icon and tooltip with its state, shows the toolbar when
+    /// <see cref="OrbControlsFeedback"/> says the pill has formed, and keeps the orb open while the pointer is on it.
+    /// </summary>
+    [Serializable]
+    public sealed class OrbToolbarController : AgentPart
+    {
+        private const string k_RootName = "OrbToolbarRoot";
+        private const string k_MuteButtonName = "MuteButton";
+        private const string k_PauseButtonName = "PauseButton";
+        private const string k_CaptionsButtonName = "CaptionsButton";
+        private const string k_MuteIconName = "MuteIcon";
+        private const string k_PauseIconName = "PauseIcon";
+        private const string k_CaptionsIconName = "CaptionsIcon";
+        private const string k_HiddenClass = "orb-toolbar--hidden";
+        private const string k_MutedClass = "orb-toolbar__mute-icon--muted";
+        private const string k_PausedClass = "orb-toolbar__pause-icon--paused";
+        private const string k_CaptionsOffClass = "orb-toolbar__captions-icon--off";
+
+        [NonSerialized] private OrbControlsLogic m_Logic;
+
+        [NonSerialized] private OrbControlsFeedback m_Feedback;
+
+        [SerializeField]
+        [Tooltip("The toolbar's UI document (OrbToolbar.uxml), on a child of the orb.")]
+        private UIDocument m_Document;
+
+        private VisualElement m_Root;
+        private Button m_MuteButton, m_PauseButton, m_CaptionsButton;
+        private VisualElement m_MuteIcon, m_PauseIcon, m_CaptionsIcon;
+
+        /// <summary>The toolbar's UI document (OrbToolbar.uxml), on a child of the orb.</summary>
+        public UIDocument document
+        {
+            get => m_Document;
+            set => m_Document = value;
+        }
+
+        protected internal override void OnEnable()
+        {
+            if (m_Document == null)
+            {
+                Debug.LogWarning("[OrbToolbarController] Assign the toolbar's UI document; the orb has no buttons.", host);
+                return;
+            }
+            var orb = GetComponent<Orb>();
+            m_Logic = orb.controls;
+            m_Feedback = orb.controlsFeedback;
+            if (m_Logic != null)
+                m_Logic.stateChanged += Refresh;
+            if (m_Feedback != null)
+                m_Feedback.toolbarVisibleChanged += OnToolbarVisibleChanged;
+            if (!TryBind())
+                StartCoroutine(BindWhenReady());
+        }
+
+        protected internal override void OnDisable()
+        {
+            if (m_Logic != null)
+            {
+                m_Logic.stateChanged -= Refresh;
+                m_Logic.SetHovered(this, false);
+            }
+            if (m_Feedback != null)
+                m_Feedback.toolbarVisibleChanged -= OnToolbarVisibleChanged;
+            Unbind();
+        }
+
+        private IEnumerator BindWhenReady()
+        {
+            // The visual tree can be built a frame after the component is enabled.
+            while (!TryBind())
+                yield return null;
+        }
+
+        private bool TryBind()
+        {
+            var root = m_Document != null ? m_Document.rootVisualElement : null;
+            m_Root = root?.Q<VisualElement>(k_RootName);
+            m_MuteButton = root?.Q<Button>(k_MuteButtonName);
+            m_PauseButton = root?.Q<Button>(k_PauseButtonName);
+            m_CaptionsButton = root?.Q<Button>(k_CaptionsButtonName);
+            m_MuteIcon = root?.Q<VisualElement>(k_MuteIconName);
+            m_PauseIcon = root?.Q<VisualElement>(k_PauseIconName);
+            m_CaptionsIcon = root?.Q<VisualElement>(k_CaptionsIconName);
+            if (m_Root == null || m_MuteButton == null || m_PauseButton == null || m_CaptionsButton == null)
+                return false;
+
+            m_MuteButton.clicked += OnMuteClicked;
+            m_PauseButton.clicked += OnPauseClicked;
+            m_CaptionsButton.clicked += OnCaptionsClicked;
+            m_Root.RegisterCallback<PointerEnterEvent>(OnPointerEnter);
+            m_Root.RegisterCallback<PointerLeaveEvent>(OnPointerLeave);
+
+            m_Root.EnableInClassList(k_HiddenClass, m_Feedback == null || !m_Feedback.toolbarVisible);
+            Refresh();
+            return true;
+        }
+
+        private void Unbind()
+        {
+            if (m_Root == null)
+                return;
+            m_MuteButton.clicked -= OnMuteClicked;
+            m_PauseButton.clicked -= OnPauseClicked;
+            m_CaptionsButton.clicked -= OnCaptionsClicked;
+            m_Root.UnregisterCallback<PointerEnterEvent>(OnPointerEnter);
+            m_Root.UnregisterCallback<PointerLeaveEvent>(OnPointerLeave);
+            m_Root = null;
+        }
+
+        // Shows the logic's current state without changing it.
+        private void Refresh()
+        {
+            if (m_Root == null)
+                return;
+            bool hasLogic = m_Logic != null;
+            m_MuteButton.SetEnabled(hasLogic);
+            m_PauseButton.SetEnabled(hasLogic);
+            m_CaptionsButton.SetEnabled(hasLogic);
+            if (!hasLogic)
+                return;
+
+            m_MuteIcon?.EnableInClassList(k_MutedClass, m_Logic.muted);
+            m_PauseIcon?.EnableInClassList(k_PausedClass, m_Logic.paused);
+            m_CaptionsIcon?.EnableInClassList(k_CaptionsOffClass, !m_Logic.captionsOn);
+            m_MuteButton.tooltip = m_Logic.muted ? "Unmute" : "Mute";
+            m_PauseButton.tooltip = m_Logic.paused ? "Resume" : "Pause";
+            m_CaptionsButton.tooltip = m_Logic.captionsOn ? "Hide captions" : "Show captions";
+        }
+
+        private void OnToolbarVisibleChanged(bool visible)
+        {
+            m_Root?.EnableInClassList(k_HiddenClass, !visible);
+            if (!visible)
+                m_Logic?.SetHovered(this, false);   // a hidden toolbar gets no leave event
+        }
+
+        private void OnPointerEnter(PointerEnterEvent evt) => m_Logic?.SetHovered(this, true);
+
+        private void OnPointerLeave(PointerLeaveEvent evt) => m_Logic?.SetHovered(this, false);
+
+        private void OnMuteClicked() => m_Logic?.ToggleMute();
+
+        private void OnPauseClicked() => m_Logic?.TogglePause();
+
+        private void OnCaptionsClicked() => m_Logic?.ToggleCaptions();
     }
 }

@@ -1,7 +1,7 @@
 {
 	"name": "cart_sw2449",
 	"version": "0.1.0",
-	"displayName": "cart_sw2449",
+	"displayName": "CART",
 	"description": "An XR agent orb that talks with the user, sorts the conversation into topics, and acts on the objects on the table.",
 	"unity": "6000.4",
 	"dependencies": {
@@ -14,9 +14,9 @@
 		"com.unity.xr.meta-openxr": "2.5.1",
 		"edu.cornell.xrc.toolkit.core": "1.0.0"
 	},
-	"documentationUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/",
-	"changelogUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/changelog/CHANGELOG.html",
-	"licensesUrl": "https://siruiii.github.io/edu.cornell.xrc.projects.cart/license/LICENSE.html",
+	"documentationUrl": "https://siruiii.github.io/cart_sw2449/",
+	"changelogUrl": "https://siruiii.github.io/cart_sw2449/changelog/CHANGELOG.html",
+	"licensesUrl": "https://siruiii.github.io/cart_sw2449/license/LICENSE.html",
 	"keywords": [
 		"XRC Toolkit",
 		"XR Collaboratory",
@@ -26,7 +26,7 @@
 		"name": "XR Collaboratory"
 	},
 	"repository": {
-		"url": "https://github.com/siruiii/edu.cornell.xrc.projects.cart.git",
+		"url": "https://github.com/siruiii/cart_sw2449.git",
 		"type": "git"
 	},
 	"xrcToolkit": {
@@ -34,8 +34,8 @@
 	},
 	"samples": [
 		{
-			"displayName": "cart_sw2449",
-			"description": "The CART scene: the agent orb on a table in passthrough, with its subtitles, topics and tools.",
+			"displayName": "CART",
+			"description": "A conversation with a voice agent about real objects. The scene CART has an XR rig in passthrough, the agent orb, and a cube, a sphere and a cylinder that are laid out on your real table, found from the headset's Space Setup. Talk to the orb and it answers aloud with live captions, shows each topic of the conversation as a color inside it, and can color, scale, move and arrange the objects. Point at the orb to open it into a pill with mute, pause and captions buttons, or grab it and put it on the table. To start, put an OpenAI API key in the environment variable OPENAI_API_KEY or in UserSettings/openai_api_key.txt, open Scenes/CART and enter Play mode or build to a headset; without a key the scene runs but the agent does not answer.",
 			"path": "Samples~/cart_sw2449"
 		}
 	]

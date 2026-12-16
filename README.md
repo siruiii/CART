@@ -1,4 +1,4 @@
-# cart_sw2449
+# CART
 
 An XR agent orb that talks with the user, sorts the conversation into topics, and acts on the objects on the table.
 

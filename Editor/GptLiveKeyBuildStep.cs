@@ -20,6 +20,7 @@ namespace cart_sw2449.Editor
         public int callbackOrder => 0;
 
         /// <summary>Writes the key into Resources for the build.</summary>
+        /// <param name="report">The build's report.</param>
         public void OnPreprocessBuild(BuildReport report)
         {
             string key = GptLiveSession.LoadApiKey();
@@ -34,6 +35,7 @@ namespace cart_sw2449.Editor
         }
 
         /// <summary>Removes the key from Assets after the build.</summary>
+        /// <param name="report">The build's report.</param>
         public void OnPostprocessBuild(BuildReport report)
         {
             RemoveKeyAsset();

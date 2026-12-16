@@ -93,7 +93,7 @@
             }
         ],
         "sitemap": {
-            "baseUrl": "https://siruiii.github.io/cart_sw2449/",
+            "baseUrl": "https://siruiii.github.io/CART/",
             "changefreq": "weekly",
             "fileOptions": {
                 "api/*": {
